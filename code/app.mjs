@@ -201,7 +201,7 @@ function normalizeExternalUrl(raw){
   if(!candidate)return '';
   try{
     const parsed=new URL(candidate);
-    return (parsed.protocol==='https:'||parsed.protocol==='http:')?parsed.href:'';
+    return ((parsed.protocol==='https:'||parsed.protocol==='http:')&&!parsed.username&&!parsed.password)?parsed.href:'';
   }catch{return '';}
 }
 
@@ -444,7 +444,8 @@ function renderRuns(){
   $('run-count').textContent=`${runs.length} actual run${runs.length===1?'':'s'}`;
   $('experiment-log').innerHTML=runs.length?[...runs].reverse().map(r=>`<div class="experiment-entry"><strong>${escapeHtml(r.version)} · ${escapeHtml(r.model)}</strong><br>${new Date(r.timestamp).toLocaleString()} · ${r.validation?`${r.validation.checks.filter(c=>c.pass).length}/6 checks passed · ${r.validation.complete?'targets covered':'targets not fully covered'}`:'JSON could not be parsed'}${r.error?`<br>${escapeHtml(r.error)}`:''}</div>`).join(''):'<div class="empty-state">No AI runs recorded yet. Start with the Prompt lab.</div>';
 }
-function route(){const view=['planner','lab','evaluation','guide','team'].includes(location.hash.slice(1))?location.hash.slice(1):'planner';for(const id of ['planner','lab','evaluation','guide','team'])$(`${id}-view`).hidden=id!==view;document.querySelectorAll('[data-view]').forEach(a=>a.classList.toggle('active',a.dataset.view===view));$('breadcrumb').textContent={planner:'Study planner',lab:'AI lab & doubts',evaluation:'Evaluation',guide:'Project guide',team:'Team & creators'}[view];if(view==='lab'){renderPrompt();renderChat();loadAiStatus();}if(view==='evaluation')renderRuns();if(view==='team')renderTeam();}
+let activeView=null;
+function route(){const view=['planner','lab','evaluation','guide','team'].includes(location.hash.slice(1))?location.hash.slice(1):'planner';const changed=activeView!==null&&activeView!==view;activeView=view;for(const id of ['planner','lab','evaluation','guide','team'])$(`${id}-view`).hidden=id!==view;document.querySelectorAll('[data-view]').forEach(a=>a.classList.toggle('active',a.dataset.view===view));$('breadcrumb').textContent={planner:'Study planner',lab:'AI lab & doubts',evaluation:'Evaluation',guide:'Project guide',team:'Team & creators'}[view];if(view==='lab'){renderPrompt();renderChat();loadAiStatus();}if(view==='evaluation')renderRuns();if(view==='team')renderTeam();if(changed)window.scrollTo({top:0,behavior:'instant'});}
 
 state=readSaved(storageKey,null);
 if(!state || !canRestore(state.input))state=example('firstyear');
@@ -453,15 +454,9 @@ currentUser=readSaved(authKey,null);
 $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
 setTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
 
-// Render saved data immediately; recheck it with Python before accepting it.
+// Render saved data immediately; bind controls before async API checks.
 const savedResult=state.result;state.result=null;
 renderForm();renderPlan();renderRuns();renderAuth();renderTeam();route();
-try{
-  ({templates}=await api('/api/prompts'));
-  if(savedResult){const validation=await api('/api/check',{input:savedResult.input,plan:savedResult.plan});if(validation.valid){state.result={...savedResult,validation};dirty=JSON.stringify(state.input)!==JSON.stringify(savedResult.input);}}
-  if(!state.result){const {errors}=await api('/api/validate-input',{input:state.input});if(!errors.length)await generate();}
-  renderPlan();renderPrompt();loadAiStatus();
-}catch(error){$('form-errors').hidden=false;$('form-errors').textContent=error.message;}
 
 window.addEventListener('hashchange',route);
 $('theme-light').addEventListener('click',()=>setTheme('light',true));
@@ -474,8 +469,8 @@ $('add-subject').addEventListener('click',()=>{if(state.input.subjects.length>=1
 $('availability').addEventListener('input',event=>{if(event.target.dataset.day===undefined)return;state.input.availability[Number(event.target.dataset.day)]=Number(event.target.value);updateWeeklyBadge();markDirty();});
 
 async function loadExamplePreset(preset='firstyear'){
-  state=example(preset);validated=null;$('use-ai-plan').disabled=true;$('ai-validation').textContent='';$('repair-prompt').value='';
-  renderForm();await generate();renderPrompt();
+  state=example(preset);dirty=false;page=0;validated=null;$('form-errors').hidden=true;$('use-ai-plan').disabled=true;$('ai-validation').textContent='';$('repair-prompt').value='';
+  save();renderForm();renderPlan();renderPrompt();await generate();renderPrompt();
   const labels={firstyear:'1st Year subjects example loaded.',finals:'College Finals example loaded.',stem:'STEM Intensive example loaded.',shortfall:'Tight Deadline demo loaded (shows shortfall handling).'};
   toast(labels[preset]||'Example loaded. Make it your own.');
 }
@@ -605,4 +600,10 @@ $('register-form')?.addEventListener('submit',async e=>{
   }catch(error){err.textContent=error.message;err.hidden=false;}
   finally{btn.disabled=false;btn.textContent='Create account';}
 });
+try{
+  ({templates}=await api('/api/prompts'));
+  if(savedResult){const validation=await api('/api/check',{input:savedResult.input,plan:savedResult.plan});if(validation.valid){state.result={...savedResult,validation};dirty=JSON.stringify(state.input)!==JSON.stringify(savedResult.input);}}
+  if(!state.result){const {errors}=await api('/api/validate-input',{input:state.input});if(!errors.length)await generate();}
+  renderPlan();renderPrompt();loadAiStatus();
+}catch(error){$('form-errors').hidden=false;$('form-errors').textContent=error.message;}
 try{const data=await api('/api/evaluation');$('test-summary').textContent=`${data.results.filter(r=>r.pass).length} / ${data.results.length} passed`;$('evaluation-table').innerHTML=data.results.map(r=>`<tr><td>${escapeHtml(r.id)}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.expected)}</td><td>${escapeHtml(r.actual)}</td><td class="${r.pass?'result-pass':'result-fail'}">${r.pass?'Pass':'Fail'}</td></tr>`).join('');}catch{$('test-summary').textContent='Results unavailable';$('evaluation-table').innerHTML='<tr><td colspan="6">Start the Python server and run python -m backend.evaluate to save the latest local results.</td></tr>';}

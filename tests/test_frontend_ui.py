@@ -63,6 +63,14 @@ class FrontendUiTests(unittest.TestCase):
 
         self.assertIn("['planner','lab','evaluation','guide','team']", APP_MJS)
         self.assertIn("repeat(5, minmax(0, 1fr))", STYLES_CSS)
+        self.assertIn("#schedule-content {\n  overflow-x: auto;\n}", STYLES_CSS)
+        self.assertIn("grid-template-columns: minmax(0, 1fr);", STYLES_CSS)
+        self.assertIn("@media (max-width: 420px)", STYLES_CSS)
+        self.assertLess(
+            APP_MJS.index("addEventListener('hashchange',route)"),
+            APP_MJS.index("await api('/api/prompts')"),
+            "Event listeners must attach before awaiting startup network requests",
+        )
         self.assertEqual(STYLES_CSS.count("{"), STYLES_CSS.count("}"))
 
     def test_presets_exist_in_html_and_app(self):

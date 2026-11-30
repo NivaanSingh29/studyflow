@@ -142,6 +142,7 @@ button:disabled {
   padding: 26px 18px 20px;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
   z-index: 10;
 }
 
@@ -1195,6 +1196,10 @@ h3 {
   color: var(--subtle);
   letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+
+#schedule-content {
+  overflow-x: auto;
 }
 
 table {
@@ -2707,7 +2712,10 @@ td {
     margin-left: 190px;
   }
   .planner-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .setup-card, .plan-column {
+    min-width: 0;
   }
   .subject-fields {
     grid-template-columns: 1.5fr 1fr 1fr;
@@ -2735,6 +2743,7 @@ td {
     padding: 16px 16px 0;
     border-right: 0;
     border-bottom: 1px solid var(--border);
+    overflow-y: visible;
   }
   .sidebar nav {
     display: grid;
@@ -2763,10 +2772,24 @@ td {
   .topbar {
     min-height: 60px;
     padding: 10px 16px;
+    gap: 8px;
   }
   .breadcrumb {
-    max-width: 150px;
+    max-width: none;
+    flex: 1;
+    min-width: 0;
     font-size: 0.75rem;
+  }
+  .schedule-table th:first-child {
+    width: 78px;
+  }
+  .schedule-table th, .schedule-table td {
+    padding: 12px 10px;
+  }
+  .subject-label {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.35;
   }
   .view {
     padding: 20px 16px;
@@ -2801,6 +2824,13 @@ td {
   }
   .chat-msg {
     max-width: 96%;
+  }
+}
+
+@media (max-width: 420px) {
+  .nav-item {
+    font-size: 0.625rem;
+    padding: 8px 2px;
   }
 }
 
