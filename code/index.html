@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn your subjects, exam dates, and free hours into a realistic study plan. Ask AI doubts directly, enhance your schedule, and benchmark prompts.">
+  <meta name="theme-color" content="#6366f1"><title>Studyflow — Smart Exam Planner &amp; AI Study Lab</title>
+  <script src="./theme-init.js"></script>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a href="#planner" class="brand"><img src="./icon.svg" class="brand-logo" alt="Studyflow Logo" width="36" height="36">studyflow<span class="brand-period">.</span></a>
+    <div class="workspace-label">YOUR WORKSPACE</div>
+    <nav aria-label="Main navigation">
+      <a href="#planner" data-view="planner" class="nav-item active"><span aria-hidden="true">▦</span> Study planner</a>
+      <a href="#lab" data-view="lab" class="nav-item"><span aria-hidden="true">✦</span> AI lab &amp; doubts <span class="nav-tag">AI</span></a>
+      <a href="#evaluation" data-view="evaluation" class="nav-item"><span aria-hidden="true">◷</span> Evaluation</a>
+      <a href="#guide" data-view="guide" class="nav-item"><span aria-hidden="true">◈</span> Project pitch &amp; guide</a>
+      <a href="#team" data-view="team" class="nav-item"><span aria-hidden="true">◎</span> Team <span class="nav-tag">5</span></a>
+    </nav>
+    <div class="sidebar-note">
+      <div class="note-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="plannerBadgeGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#6366F1"/>
+              <stop offset="1" stop-color="#A855F7"/>
+            </linearGradient>
+          </defs>
+          <rect x="3" y="5" width="22" height="20" rx="5.5" fill="url(#plannerBadgeGrad)" fill-opacity="0.16" stroke="url(#plannerBadgeGrad)" stroke-width="1.8"/>
+          <path d="M9 3.2V6.8M19 3.2V6.8M3.5 11H24.5" stroke="url(#plannerBadgeGrad)" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M9.5 17.6L12.6 20.2L18.8 14" stroke="#10B981" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="23" cy="5.5" r="2.4" fill="#F59E0B"/>
+        </svg>
+      </div>
+      <strong>Smart Exam Planner</strong>
+      <p>Calculates balanced study hours with zero exam-day cramming, powered by Python + AI.</p>
+      <div class="note-badges">
+        <span class="note-badge">Zero Overlaps</span>
+        <span class="note-badge ai-pill">AI Ready</span>
+      </div>
+    </div>
+    <div class="sidebar-footer" id="sidebar-auth">
+      <div id="user-profile" class="user-profile" hidden>
+        <span class="avatar" id="user-avatar">S</span>
+        <div class="user-meta">
+          <strong id="user-name">Student</strong>
+          <small id="user-email">username</small>
+        </div>
+        <button type="button" id="logout-btn" class="logout-btn" title="Sign out" aria-label="Sign out">⎋</button>
+      </div>
+      <button type="button" id="open-login-btn" class="button secondary full-width login-trigger-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Sign in / Account</span>
+      </button>
+    </div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumb">Study planner</strong></div>
+      <div class="topbar-right">
+        <a href="#lab" class="topbar-ai-pill" id="topbar-ask-ai">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Ask AI Doubt</span>
+        </a>
+        <span id="today"></span>
+        <div class="theme-switch" role="group" aria-label="Colour theme">
+          <button id="theme-light" type="button" aria-pressed="false"><span aria-hidden="true">☀</span> Light</button>
+          <button id="theme-dark" type="button" aria-pressed="false"><span aria-hidden="true">☾</span> Dark</button>
+        </div>
+      </div>
+    </header>
+
+    <section id="planner-view" class="view">
+      <div class="hero-banner">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow"><span class="live-dot" aria-hidden="true"></span> PYTHON SCHEDULER + GEMINI &amp; NVIDIA AI</div>
+            <h1>Your next exam,<br class="mobile-break"> meet your <em>smart plan</em><span>.</span></h1>
+            <p>Turn your subjects, exam dates, and free hours into a verified, conflict-free study schedule — then let AI tailor every session and solve your doubts.</p>
+          </div>
+          <div class="heading-actions">
+            <button class="button secondary" id="load-example" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Try an example
+            </button>
+            <button class="button secondary" id="start-fresh" type="button">Start fresh</button>
+            <a href="#lab" class="button primary"><span aria-hidden="true">✦</span> Ask AI Doubt</a>
+            <a href="#guide" class="button secondary pitch-link">Project pitch</a>
+          </div>
+        </div>
+
+        <div class="getting-started" aria-label="How Studyflow works in 3 simple steps">
+          <div>
+            <span class="step-num">01</span>
+            <p><strong>Add your subjects</strong><span>Exam dates, target hours &amp; priority</span></p>
+          </div>
+          <div>
+            <span class="step-num">02</span>
+            <p><strong>Set your free time</strong><span>Customize study hours Mon–Sun</span></p>
+          </div>
+          <div>
+            <span class="step-num">03</span>
+            <p><strong>Generate &amp; enhance with AI</strong><span>Zero-overlap timetable + topic coaching</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="example-hint" class="example-hint" hidden>
+        <div class="example-hint-text">
+          <span class="pill lavender">Example Preset</span>
+          <span>Switch sample scenarios or choose <strong>Start fresh</strong> to build your own:</span>
+        </div>
+        <div class="example-presets">
+          <button type="button" class="preset-chip active" data-preset="firstyear">🎓 1st Year (4 Subjects)</button>
+          <button type="button" class="preset-chip" data-preset="finals">📘 College Finals (5 Subjects)</button>
+          <button type="button" class="preset-chip" data-preset="stem">🧪 STEM Intensive</button>
+          <button type="button" class="preset-chip" data-preset="shortfall">⏱ Tight Deadline Demo</button>
+        </div>
+      </div>
+
+      <div class="planner-grid">
+        <section class="card setup-card" aria-labelledby="setup-heading">
+          <div class="card-heading">
+            <div class="heading-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            </div>
+            <div>
+              <h2 id="setup-heading">Your study details</h2>
+              <p>Fill in what you know. Adjust anytime.</p>
+            </div>
+          </div>
+          <form id="planner-form" novalidate>
+            <div class="field"><label for="start-date">When do you want to start?</label><input id="start-date" name="startDate" type="date" required></div>
+            <div class="section-heading"><h3>Your subjects</h3><span id="subject-count">4 subjects</span></div>
+            <p class="field-help">“Hours needed” is the total focused study time you want before each exam.</p>
+            <div id="subjects"></div>
+            <button type="button" id="add-subject" class="add-subject">+ Add another subject</button>
+            <div class="section-heading availability-heading">
+              <h3>Your free time</h3>
+              <span id="weekly-total-badge" class="pill lavender">0 hrs / week</span>
+            </div>
+            <div class="quick-hours"><label for="daily-hours">Same hours every day?</label><div><input id="daily-hours" type="number" min="0" max="12" step="0.25" value="2.5" aria-describedby="availability-help"><button id="apply-daily-hours" type="button" class="button secondary">Apply to all days</button></div></div>
+            <div id="availability" class="availability-grid"></div>
+            <p id="availability-help" class="field-help">Adjust individual days above (e.g. more on weekends, 0 for a rest day).</p>
+            <div id="form-errors" class="error-box" role="alert" hidden></div>
+            <button id="generate-plan" class="button primary full-width" type="submit"><span aria-hidden="true">✦</span> Create my study plan</button>
+            <p class="privacy-note"><span aria-hidden="true">◇</span> Saved locally. Verified mathematically by your Python server.</p>
+          </form>
+        </section>
+
+        <div class="plan-column">
+          <div class="summary-grid">
+            <div class="summary-card">
+              <span class="summary-icon purple" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              </span>
+              <div><strong id="stat-subjects">4</strong><span>subjects to focus on</span></div>
+            </div>
+            <div class="summary-card">
+              <span class="summary-icon peach" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+              <div><strong id="stat-hours">0<span> hrs</span></strong><span>study time planned</span></div>
+            </div>
+            <div class="summary-card">
+              <span class="summary-icon green" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </span>
+              <div><strong id="stat-days">0<span> days</span></strong><span>until your last exam</span></div>
+            </div>
+          </div>
+
+          <!-- AI Study Coach Insights Card (shown after AI enhancement) -->
+          <section id="ai-coach-card" class="card ai-coach-card" hidden>
+            <div class="ai-coach-header">
+              <div class="ai-coach-title">
+                <span class="ai-spark-badge" aria-hidden="true">✦</span>
+                <div>
+                  <h3>AI Study Coach Insights</h3>
+                  <small id="ai-coach-model">Enhanced with AI</small>
+                </div>
+              </div>
+              <a href="#lab" class="button secondary small-btn">Ask follow-up doubt →</a>
+            </div>
+            <p id="ai-coach-summary" class="ai-coach-summary"></p>
+            <ul id="ai-coach-tips" class="ai-coach-tips"></ul>
+          </section>
+
+          <section class="card schedule-card" aria-labelledby="schedule-heading">
+            <div class="schedule-heading">
+              <div>
+                <div class="title-with-badge">
+                  <h2 id="schedule-heading">Your study plan</h2>
+                  <span id="source-badge" class="pill lavender">Local planner</span>
+                </div>
+                <p id="schedule-range">Your personalised plan will appear here.</p>
+              </div>
+              <div class="schedule-head-actions">
+                <div class="ai-enhance-group">
+                  <select id="ai-enhance-provider" aria-label="AI provider for enhancing plan">
+                    <option value="gemini">Gemini AI</option>
+                    <option value="nvidia">NVIDIA AI</option>
+                  </select>
+                  <button class="button primary small-btn" id="enhance-plan-btn" type="button" title="Use your AI API keys to customize daily study tasks and get personalized tips">
+                    <span aria-hidden="true">✦</span> Improve plan with AI
+                  </button>
+                </div>
+                <button class="button secondary download-button" id="export-menu" aria-label="Download study plan as CSV">Download CSV</button>
+              </div>
+            </div>
+            <div id="plan-message" role="status"></div>
+            <div class="schedule-toolbar">
+              <div class="segmented" aria-label="Schedule display">
+                <button id="table-toggle" class="selected" type="button" aria-pressed="true">Day by day</button>
+                <button id="subjects-toggle" type="button" aria-pressed="false">By subject</button>
+              </div>
+              <span class="small-muted">Study • Practise • Revise</span>
+            </div>
+            <div id="schedule-content"></div>
+            <div id="pagination" class="pagination"></div>
+            <div class="schedule-footer">
+              <span><span class="legend-dot"></span> Space for deep focus, and for breaks.</span>
+              <button id="print-plan" class="text-button">Print plan</button>
+            </div>
+          </section>
+
+          <section class="card validation-card">
+            <div class="validation-heading">
+              <span class="check-icon" aria-hidden="true">✓</span>
+              <div>
+                <h3>Built around your boundaries</h3>
+                <p id="validation-description">Every plan is checked against your study constraints.</p>
+              </div>
+              <span id="checks-count" class="pill mint">6 checks</span>
+            </div>
+            <div id="constraint-checks" class="constraint-checks"></div>
+          </section>
+
+          <div class="tip-banner"><span aria-hidden="true">☀</span><p><strong>Small sessions count.</strong> Click <em>Improve plan with AI</em> above to let Gemini or NVIDIA fill in subject-specific topics for every day.</p></div>
+        </div>
+      </div>
+      <footer class="page-footer"><span>Made for your next small win.</span><span><a href="#team" class="footer-team-link">Built by 1st Year Team (5) →</a> · Studyflow · Smart Planner &amp; AI Lab</span></footer>
+    </section>
+
+    <section id="lab-view" class="view" hidden>
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow"><span class="live-dot" aria-hidden="true"></span> LIVE GEMINI &amp; NVIDIA AI WORKSPACE</div>
+          <h1>AI Study Assistant &amp; Prompt Lab<span>.</span></h1>
+          <p>Ask study doubts directly on this page using your API keys, optimize your study plan with AI, or benchmark scheduling prompts.</p>
+        </div>
+        <div class="ai-status-pills" id="ai-status-pills">
+          <span class="pill lavender" id="gemini-status-pill">Gemini: Checking…</span>
+          <span class="pill lavender" id="nvidia-status-pill">NVIDIA: Checking…</span>
+        </div>
+      </div>
+
+      <!-- Direct AI Doubt Solver & Help Panel -->
+      <section class="card panel doubt-panel">
+        <div class="doubt-header">
+          <div>
+            <h2><span class="ai-spark-inline" aria-hidden="true">✦</span> Ask AI Doubts &amp; Get Study Help</h2>
+            <p class="muted" style="margin-bottom:0;">Ask any subject question, request topic explanations, get practice quizzes, or ask how to improve your schedule.</p>
+          </div>
+          <div class="doubt-controls">
+            <select id="ask-provider" aria-label="Choose AI model for doubts">
+              <option value="gemini">Gemini 3.1 Flash Lite</option>
+              <option value="nvidia">NVIDIA Nemotron 3.5</option>
+            </select>
+            <button type="button" id="clear-chat-btn" class="button secondary small-btn">Clear chat</button>
+          </div>
+        </div>
+
+        <div class="doubt-toolbar">
+          <label class="context-toggle">
+            <input type="checkbox" id="ask-include-context" checked>
+            <span>Include my current planner subjects &amp; deadlines</span>
+          </label>
+          <div class="quick-prompts">
+            <button type="button" class="quick-chip" data-prompt="Based on my current subjects and exam dates, what should I prioritize first and why?">🎯 Prioritize my exams</button>
+            <button type="button" class="quick-chip" data-prompt="Break down the hardest topics I should revise for my earliest upcoming exam.">📚 Topic breakdown</button>
+            <button type="button" class="quick-chip" data-prompt="Create 5 quick exam-style practice questions (with answers hidden at the bottom) on my earliest subject.">📝 Practice quiz</button>
+            <button type="button" class="quick-chip" data-prompt="Give me a proven 50/10 study routine and memory recall tips for my exam schedule.">⏱ Study strategy</button>
+          </div>
+        </div>
+
+        <div id="ai-chat-thread" class="chat-thread" aria-live="polite">
+          <div class="chat-empty">
+            <strong>Ready to help with your studies.</strong>
+            <p>Type any doubt below — for example: <em>"Explain Dynamic Programming simply"</em>, <em>"Give me formulas to remember for Physics"</em>, or click a quick chip above.</p>
+          </div>
+        </div>
+
+        <form id="ask-ai-form" class="chat-input-row">
+          <textarea id="ai-question" rows="2" placeholder="Type your study doubt, concept question, or ask for study help… (Press Ctrl+Enter to send)" maxlength="4000"></textarea>
+          <button type="submit" id="ask-ai-btn" class="button primary">Ask AI ✦</button>
+        </form>
+      </section>
+
+      <!-- AI Plan Enhancer Banner inside Lab -->
+      <div class="lab-enhance-banner">
+        <div>
+          <strong>Want AI to upgrade your current Study Planner?</strong>
+          <p>Use your configured Gemini or NVIDIA key to turn generic slots into tailored topic-by-topic tasks &amp; personalized coaching tips (always 100% constraint-verified).</p>
+        </div>
+        <div class="ai-enhance-group">
+          <button type="button" id="lab-enhance-gemini" class="button primary"><span aria-hidden="true">✦</span> Improve Plan (Gemini)</button>
+          <button type="button" id="lab-enhance-nvidia" class="button secondary"><span aria-hidden="true">◆</span> Improve Plan (NVIDIA)</button>
+        </div>
+      </div>
+
+      <!-- Prompt Engineering & Validation Grid -->
+      <div class="lab-grid">
+        <section class="card panel">
+          <h2>Generate a full schedule from prompt</h2>
+          <p class="muted">Uses the current subjects and availability from your planner. Run directly with your keys or copy manually.</p>
+          <div class="field">
+            <label for="prompt-version">Prompt version</label>
+            <select id="prompt-version">
+              <option value="v1">v1 · Baseline instructions</option>
+              <option value="v2">v2 · Explicit constraints + JSON</option>
+              <option value="v3" selected>v3 · Example + feasibility rules</option>
+            </select>
+          </div>
+          <div class="version-note" id="version-note"></div>
+          <label for="prompt-text" class="input-label">Full user prompt · P1</label>
+          <textarea id="prompt-text" class="code-input" rows="16" readonly spellcheck="false"></textarea>
+          <div class="button-row">
+            <button id="run-gemini-btn" class="button primary" type="button"><span aria-hidden="true">✦</span> Run with Gemini AI</button>
+            <button id="run-nvidia-btn" class="button secondary" type="button"><span aria-hidden="true">◆</span> Run with NVIDIA AI</button>
+            <button id="copy-prompt" class="button secondary" type="button">Copy prompt</button>
+            <button id="download-prompt" class="button secondary" type="button">Download</button>
+          </div>
+          <p class="field-help">Runs directly using your local Gemini / NVIDIA API keys, or copy the prompt into any external LLM.</p>
+        </section>
+
+        <section class="card panel">
+          <h2>Check &amp; verify an AI response</h2>
+          <p class="muted">Review or paste the JSON response. Your Python server verifies all 6 mathematical constraints.</p>
+          <div class="field"><label for="model-name">AI tool and model used</label><input id="model-name" placeholder="Enter the exact tool and model name" maxlength="120"></div>
+          <div class="field"><label for="ai-response">Model response</label><textarea id="ai-response" class="code-input" rows="13" spellcheck="false" placeholder='{"days":[{"date":"YYYY-MM-DD","sessions":[{"subjectId":"dsa","hours":1.5,"task":"Arrays and complexity drills"}]}]}'></textarea></div>
+          <div class="button-row"><button id="validate-ai" class="button primary" type="button">Validate response</button><button id="use-ai-plan" class="button secondary" type="button" disabled>Use this plan</button></div>
+          <div id="ai-validation" role="status"></div>
+          <hr>
+          <h3>Repair a failed response</h3>
+          <p class="muted">After validation, copy the violations back to your AI tool with the original prompt.</p>
+          <textarea id="repair-prompt" class="code-input" rows="4" readonly placeholder="A repair instruction appears when a response fails validation."></textarea>
+          <button id="copy-repair" class="text-button" type="button">Copy repair instruction</button>
+        </section>
+      </div>
+    </section>
+
+    <section id="evaluation-view" class="view" hidden>
+      <div class="page-heading"><div><div class="eyebrow">EVIDENCE OVER ASSUMPTIONS</div><h1>Put the plan to the test<span>.</span></h1><p>Local scheduling tests and actual AI runs, recorded separately.</p></div><button id="export-evidence" class="button secondary">Export run history</button></div>
+      <section class="card panel"><div class="section-heading"><h2>Local planner test suite</h2><span class="pill lavender" id="test-summary">Loading…</span></div><p class="muted">These results test the scheduling code. They do not measure AI prompt quality.</p><div class="table-scroll"><table><thead><tr><th>Test</th><th>Input / scenario</th><th>Type</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody id="evaluation-table"></tbody></table></div></section>
+      <section class="card panel spaced-panel"><div class="section-heading"><h2>Your AI experiment log</h2><span class="pill lavender" id="run-count">0 actual runs</span></div><p class="muted">Each validation records the input snapshot, prompt version, model label, actual response, and checks. Run all versions on the same inputs before comparing them.</p><div id="experiment-log"></div><button id="clear-runs" class="text-button danger-text">Clear saved AI runs</button></section>
+    </section>
+
+    <section id="guide-view" class="view" hidden>
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">PROJECT CHEATSHEET &amp; EXPLAINER</div>
+          <h1>How to explain Studyflow<span>.</span></h1>
+          <p>Everything you need to explain, demonstrate, or present this project in 60 seconds.</p>
+        </div>
+        <div class="heading-actions">
+          <a href="#team" class="button secondary">Meet the team (5)</a>
+          <button class="button primary" id="copy-pitch-btn" type="button"><span aria-hidden="true">📋</span> Copy elevator pitch</button>
+        </div>
+      </div>
+
+      <!-- 30-Second Elevator Pitch Card -->
+      <div class="pitch-card">
+        <div class="pitch-header">
+          <div>
+            <span class="pill lavender">Elevator Pitch (30 Seconds)</span>
+            <h2>What is Studyflow?</h2>
+          </div>
+        </div>
+        <div class="pitch-quote" id="pitch-text">"<strong>Studyflow</strong> is a smart timetable generator, AI study coach, and prompt-engineering lab for students. Given subjects, exam dates, study quotas, and weekly availability, it uses a deterministic <strong>Earliest-Deadline-First algorithm</strong> to build a conflict-free schedule with zero exam-day cramming. It also connects directly to <strong>Gemini</strong> and <strong>NVIDIA AI</strong> so students can tailor daily study topics, ask doubts live on the webpage, and verify LLM outputs against strict mathematical constraints."</div>
+        <div class="pitch-pillars">
+          <div class="pillar-box">
+            <strong><span>1️⃣</span> The Real Problem</strong>
+            <p>Students face multiple exams with overlapping timelines. Static timetables break when life happens, and raw AI prompts hallucinate dates or overload daily limits.</p>
+          </div>
+          <div class="pillar-box">
+            <strong><span>2️⃣</span> The Deterministic Engine + AI Coach</strong>
+            <p>Python guarantees valid dates and hours using Earliest-Deadline-First, while Gemini &amp; NVIDIA AI customize daily topics and answer subject doubts.</p>
+          </div>
+          <div class="pillar-box">
+            <strong><span>3️⃣</span> The Prompt &amp; Verification Lab</strong>
+            <p>Compares three prompt engineering tiers (v1 baseline, v2 structured JSON, v3 few-shot with feasibility) and validates every AI schedule against 6 mathematical checks.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-grid" style="margin-top: 24px;">
+        <section class="card panel">
+          <h2>How to demo this project</h2>
+          <ol class="guide-steps">
+            <li><strong>Show the Planner &amp; Presets:</strong> Switch between the curated presets (<em>1st Year</em>, <em>College Finals</em>, <em>STEM Intensive</em>, <em>Tight Deadline</em>) and highlight the instant conflict-free timetable and <strong>6 passed constraint checks</strong>.</li>
+            <li><strong>Click "Improve plan with AI":</strong> Watch Gemini or NVIDIA customize every session with real topic milestones and tailored coaching tips while preserving 6/6 constraint validity.</li>
+            <li><strong>Demonstrate Shortfall Handling:</strong> Click the <em>Tight Deadline Demo</em> preset to show how Studyflow honestly flags exact unallocated hours instead of faking impossible schedules.</li>
+            <li><strong>Open AI Lab &amp; Doubts:</strong> Ask a subject doubt right on the page (context-aware!) and show v1/v2/v3 prompt evaluation.</li>
+            <li><strong>Show Evaluation:</strong> Open the Evaluation tab to display the 16 automated test scenarios verifying scheduling accuracy.</li>
+          </ol>
+        </section>
+
+        <section class="card panel">
+          <h2>The 6 Golden Rules (Constraint Checks)</h2>
+          <p class="muted">Every generated schedule is audited against 6 strict rules:</p>
+          <ol class="guide-steps">
+            <li><strong>Daily Availability Clamping:</strong> Daily study never exceeds declared hours.</li>
+            <li><strong>No Exam-Day Cramming:</strong> Revision ends strictly before the exam date.</li>
+            <li><strong>Continuous Timeline:</strong> Every single date between start and last exam is tracked.</li>
+            <li><strong>Date Uniqueness:</strong> No duplicate dates or missing calendar slots.</li>
+            <li><strong>Valid Subjects:</strong> Only registered subjects can receive allocations.</li>
+            <li><strong>Target Completeness:</strong> Flags shortfalls when targets cannot mathematically fit.</li>
+          </ol>
+        </section>
+
+        <section class="card panel">
+          <h2>Frequently Asked Questions (Viva / Q&amp;A)</h2>
+          <div style="display: flex; flex-direction: column; gap: 14px; font-size: 0.875rem;">
+            <div>
+              <strong>Q: Why combine Python scheduling with AI instead of pure ChatGPT?</strong>
+              <p class="muted" style="margin: 4px 0 0;">LLMs struggle with calendar arithmetic and often schedule study on exam days or exceed free hours. Python handles exact scheduling math; Gemini and NVIDIA AI provide personalized topic plans and doubt solving.</p>
+            </div>
+            <div>
+              <strong>Q: What scheduling algorithm is used?</strong>
+              <p class="muted" style="margin: 4px 0 0;">An Earliest-Deadline-First (EDF) greedy priority algorithm with quarter-hour precision, daily capacity clamping, and shortfall accounting.</p>
+            </div>
+            <div>
+              <strong>Q: What libraries or third-party packages are needed?</strong>
+              <p class="muted" style="margin: 4px 0 0;">Zero third-party packages! The backend runs purely on Python's standard library (<code>http.server</code>, <code>urllib</code>, <code>json</code>, <code>hashlib</code>, <code>unittest</code>).</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card panel">
+          <h2>Project Architecture</h2>
+          <div class="workflow">
+            <span>Student Inputs (Subjects, Dates, Free Hours)</span>
+            <b>↓</b>
+            <span>Python EDF Scheduler + 6-Rule Verification Engine</span>
+            <b>↓</b>
+            <span>Gemini &amp; NVIDIA AI (Task Tailoring + Live Doubt Solver)</span>
+            <b>↓</b>
+            <span>Interactive Workspace / CSV Export / Prompt Lab</span>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="team-view" class="view" hidden>
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow"><span class="live-dot" aria-hidden="true"></span> PROJECT CREATORS · 1ST YEAR TEAM</div>
+          <h1>Team &amp; creators<span>.</span></h1>
+          <p>The first-year students behind Studyflow — featuring each member’s name, enrollment ID, LinkedIn, and GitHub profile.</p>
+        </div>
+        <div class="team-summary-pills">
+          <span class="pill lavender" id="team-count-pill">5 Members</span>
+          <span class="pill amber" id="team-status-pill">4 / 5 Added</span>
+        </div>
+      </div>
+
+      <div id="team-roster-banner" class="team-roster-banner"></div>
+
+      <div id="team-grid" class="team-grid" aria-label="Project team members"></div>
+
+      <footer class="page-footer">
+        <span>Built by 1st Year Team · Studyflow</span>
+        <span><a href="#planner" class="footer-team-link">← Back to Study planner</a></span>
+      </footer>
+    </section>
+  </main>
+
+  <!-- User Authentication Modal -->
+  <div id="auth-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <button type="button" class="modal-close" id="close-auth-modal" aria-label="Close modal">&times;</button>
+
+      <!-- Tab switcher -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login">Sign In</button>
+        <button class="auth-tab" id="tab-register">Create Account</button>
+      </div>
+
+      <!-- Login panel -->
+      <div id="auth-panel-login">
+        <div class="auth-header">
+          <img src="./icon.svg" class="auth-logo" alt="Studyflow" width="46" height="46">
+          <h2 id="auth-modal-title">Welcome back</h2>
+          <p>Sign in to your Studyflow workspace.</p>
+        </div>
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="login-username">Username</label>
+            <input type="text" id="login-username" placeholder="your_username" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="Your password" autocomplete="current-password" required>
+          </div>
+          <div id="login-error" class="error-box" hidden></div>
+          <button type="submit" id="login-btn" class="button primary full-width">Sign in</button>
+        </form>
+      </div>
+
+      <!-- Register panel -->
+      <div id="auth-panel-register" hidden>
+        <div class="auth-header">
+          <img src="./icon.svg" class="auth-logo" alt="Studyflow" width="46" height="46">
+          <h2>Create your account</h2>
+          <p>Set up your free Studyflow workspace.</p>
+        </div>
+        <form id="register-form" novalidate>
+          <div class="field">
+            <label for="reg-name">Your name <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+            <input type="text" id="reg-name" placeholder="e.g. Priya Singh" maxlength="50" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="reg-username">Choose a username</label>
+            <input type="text" id="reg-username" placeholder="letters, numbers, _ or -" required autocomplete="username">
+          </div>
+          <div class="field">
+            <label for="reg-password">Create a password</label>
+            <input type="password" id="reg-password" placeholder="Minimum 6 characters" required autocomplete="new-password">
+          </div>
+          <div id="register-error" class="error-box" hidden></div>
+          <button type="submit" id="register-btn" class="button primary full-width">Create account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

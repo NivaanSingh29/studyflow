@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="sf-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="50%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="sf-flow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#C084FC"/>
+    </linearGradient>
+    <linearGradient id="sf-sparkle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <filter id="sf-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Modern Rounded Icon Base -->
+  <rect width="64" height="64" rx="16" fill="url(#sf-grad)"/>
+  
+  <!-- Subtle Inner Glass Rim -->
+  <rect x="1" y="1" width="62" height="62" rx="15" stroke="white" stroke-opacity="0.18" stroke-width="1.5"/>
+
+  <!-- Open Study Book Layer -->
+  <g filter="url(#sf-shadow)">
+    <!-- Left Page -->
+    <path d="M15 24C20.5 21.5 26.5 22.8 32 25.5V45C26.5 42.5 20.5 24 15 24Z" fill="white" fill-opacity="0.12"/>
+    <path d="M15 24C20.5 21.5 26.5 22.8 32 25.5V45.5C26.5 42.8 20.5 41.5 15 44V24Z" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <!-- Right Page -->
+    <path d="M49 24C43.5 21.5 37.5 22.8 32 25.5V45C37.5 42.5 43.5 24 49 24Z" fill="white" fill-opacity="0.12"/>
+    <path d="M49 24C43.5 21.5 37.5 22.8 32 25.5V45.5C37.5 42.8 43.5 41.5 49 44V24Z" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <!-- Spine Center -->
+    <path d="M32 25.5V45.5" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Fluid Momentum Flow Ribbon (S-curve traversing pages) -->
+    <path d="M19 35.5C24.5 32 28 30.5 32 33.5C36 36.5 39.5 35 45 31" stroke="url(#sf-flow)" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="45" cy="31" r="2" fill="#38BDF8"/>
+  </g>
+
+  <!-- Achievement Sparkle -->
+  <path d="M47 11L48.3 14.7L52 16L48.3 17.3L47 21L45.7 17.3L42 16L45.7 14.7Z" fill="url(#sf-sparkle)"/>
+</svg>

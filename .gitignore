@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+.sites-local/
+.openai/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.vercel/
+.vercel
+backend/users.json
