@@ -12,9 +12,10 @@
 
 | Field | Details |
 | :--- | :--- |
-| **Student Name (Team Leader)** | Nivaan Singh |
+| **Team Name** | **ROGUE** |
+| **Program / Year** | B.Tech CSE (1st Year) |
+| **Student Name (Group Leader)** | Nivaan Singh |
 | **Enrollment Number** | `S26CSEU3459` |
-| **Batch / Section** | `[Enter Your Batch / Section]` |
 | **Team Member 2** | Moh Sameer Pasha (`S26CSEU3466`) |
 | **Team Member 3** | Harpreet Kaur (`S26CSEU3447`) |
 | **Team Member 4** | Mouli Nandan (`S26CSEU3463`) |
