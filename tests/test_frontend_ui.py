@@ -138,6 +138,7 @@ class FrontendUiTests(unittest.TestCase):
             ("Moh Sameer Pasha", "S26CSEU3466", "www.linkedin.com/in/sameer-pasha-3a6418270", "https://github.com/0x-sxmeer"),
             ("Harpreet Kaur", "S26CSEU3447", "https://www.linkedin.com/in/harpreet-kaur-4ab20642b", "https://github.com/Harpreet151"),
             ("Mouli Nandan", "S26CSEU3463", "https://www.linkedin.com/in/mouli-nandan-3a9047444", "https://github.com/Moulinandan"),
+            ("Shatakshi Raj", "S26CSEU3468", "https://www.linkedin.com/in/shatakshi-raj-373366453", "https://github.com/shatakshiii12"),
         ]
         for name, enrollment_id, linkedin, github in expected_members:
             self.assertIn(name, block)

@@ -50,7 +50,14 @@ const teamMembers=[
     linkedin:'https://www.linkedin.com/in/mouli-nandan-3a9047444',
     github:'https://github.com/Moulinandan',
   },
-  {slot:5,name:'',enrollmentId:'',role:'Awaiting member details',linkedin:'',github:''},
+  {
+    slot:5,
+    name:'Shatakshi Raj',
+    enrollmentId:'S26CSEU3468',
+    role:'1st Year · Creator',
+    linkedin:'https://www.linkedin.com/in/shatakshi-raj-373366453',
+    github:'https://github.com/shatakshiii12',
+  },
 ];
 
 function example(preset='firstyear'){
